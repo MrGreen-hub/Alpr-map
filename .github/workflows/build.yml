@@ -13,6 +13,12 @@ jobs:
           unzip -q "$Z" -d proj
           D=$(dirname "$(find proj -name settings.gradle.kts | head -1)")
           echo "PROJ=$D" >> $GITHUB_ENV
+      - name: Patch build files
+        run: |
+          cd "$PROJ"
+          sed -i '/com.google.devtools.ksp/d' build.gradle.kts
+          sed -i 's/id("com.google.devtools.ksp")/id("org.jetbrains.kotlin.kapt")/' app/build.gradle.kts
+          sed -i 's/ksp(/kapt(/' app/build.gradle.kts
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - name: Accept Android licenses
